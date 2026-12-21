@@ -2,9 +2,53 @@
 
 Docklet 0.5.1 runs music, timer, stocks, weather, calendar, reminders, clock and private Quick Notes in **one process**. It no longer packages, installs or launches one app per widget.
 
+## Requirements and build
+
+Docklet runs on **macOS 14 or later** and requires **Swift 5.10 or later** with the macOS command-line developer tools. The Swift package has no third-party package dependencies. The source uses native macOS frameworks and cannot be built or run on Linux or Windows.
+
+Clone the repository and compile the app:
+
+```sh
+git clone https://github.com/67rb/dock-space-recreation-improved.git
+cd dock-space-recreation-improved
+swift --version
+swift build
+```
+
+To launch the development build, run:
+
+```sh
+swift run Docklet
+```
+
+Run the repository's standalone checks before packaging:
+
+```sh
+./check-layout.sh
+./check-features.sh
+```
+
+These scripts compile and run the layout and feature check programs in `.build`. They do not install the app or modify the real Dock. This package does not define a `swift test` target.
+
+To make a macOS application bundle, run:
+
+```sh
+./package-app.sh
+```
+
+The script builds and signs `../Docklet.app`, the bundle next to the repository. It replaces an existing bundle at that exact path. By default, it creates or uses Docklet's persistent local signing identity under `~/Library/Application Support/Docklet/Signing`. If you already have an Apple signing identity, set `DOCKLET_SIGN_IDENTITY` when packaging.
+
+To install and connect the packaged app to the macOS Dock, run:
+
+```sh
+python3 install-app.py
+```
+
+This installs the bundle at `~/Applications/Docklet.app`, preserves an existing Docklet copy under Docklet's Previous Builds folder, and updates the Dock entry. Installing is optional for development and requires macOS.
+
 ## Use
 
-Open `~/Applications/Docklet.app` (the `../Docklet.app` workspace link also opens the installed copy). On the Widgets page, click **Enable Accessibility**, then turn on **Docklet** in macOS System Settings → Privacy & Security → Accessibility. Widgets attach automatically after access is available.
+After installation, open `~/Applications/Docklet.app` (the `../Docklet.app` workspace link also opens the installed copy). On the Widgets page, click **Enable Accessibility**, then turn on **Docklet** in macOS System Settings → Privacy & Security → Accessibility. Widgets attach automatically after access is available.
 
 Use **Add widget** to add a feature, then adjust its individual width beside the actual-size preview. Right-click a Dock tile for quick actions, width choices and removal. Timer controls include focus and break presets, progress, optional completion sound, extra time, and stopwatch lap splits. Stocks includes a 12-symbol watchlist, company search, daily/weekly/monthly/yearly charts, hover inspection, range lows/highs and saved quotes for offline viewing. Search for “Bitcoin” to choose the Bitcoin USD market symbol, BTC-USD; ticker BTC is a different listing. Quick Notes saves locally as you type. Weather supports Celsius or Fahrenheit. Save named Dock layouts, choose a Focus, Markets or Minimal preset, and undo layout changes. All controls and data sources belong to the same Docklet process.
 
@@ -24,17 +68,9 @@ This reproduces the intended single-app interaction. It is our implementation; D
 
 Stocks: Yahoo Finance watchlist with company search, daily changes, cached quotes and 1D/1W/1M/1Y charts; data may be delayed or temporarily unavailable. Weather: user-selected city and four-day forecast from Open-Meteo, refreshed every 15 minutes. Music: Apple Music/Spotify after explicit connection. Calendar/Reminders: explicit EventKit access; upcoming events, incomplete reminders, adding and completing reminders. Timer: persisted countdown/stopwatch, pause/resume/reset. Clock: local time/date and 12/24-hour preference.
 
-## Build and checks
+## Checks and local install details
 
-```sh
-./check-layout.sh
-./check-features.sh
-./package-app.sh
-python3 install-app.py
-open ~/Applications/Docklet.app
-```
-
-Requires macOS 14+, Swift 5.10+ and command line tools. No third-party dependencies. Packaging creates exactly one application bundle. Checks cover Dock preference preservation, safe geometry allocation, local timer state, watchlist and layout persistence, temperature conversion, stock search results and chart ranges; Dock layout checks do not edit the real Dock. Live Dock alignment must be checked after Accessibility is granted.
+The two check scripts above cover Dock preference preservation, safe geometry allocation, local timer state, watchlist and layout persistence, temperature conversion, stock search results and chart ranges. They do not exercise live alignment; verify that after granting Accessibility access.
 
 Personal builds now use a persistent signing certificate in a dedicated local keychain under `~/Library/Application Support/Docklet/Signing`. Its private credentials stay outside the source tree. Signing temporarily includes that keychain in the search list, then restores the original list. No certificate trust settings are changed. The designated requirement binds the app identifier to that certificate, keeping its identity consistent across updates. The first switch from the previous ad-hoc build requires a fresh Accessibility approval. If you have a macOS signing certificate, set `DOCKLET_SIGN_IDENTITY` when packaging instead.
 
