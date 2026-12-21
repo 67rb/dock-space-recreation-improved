@@ -1,0 +1,26 @@
+name: Docklet checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-checks:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the macOS app
+        run: swift build
+      - name: Check shell script syntax
+        run: |
+          zsh -n check-layout.sh
+          zsh -n check-features.sh
+      - name: Run layout and feature checks
+        run: |
+          zsh ./check-layout.sh
+          zsh ./check-features.sh
